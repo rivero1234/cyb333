@@ -1,0 +1,42 @@
+import socket
+
+ALLOWED_TARGETS = ["127.0.0.1", "localhost", "scanme.nmap.org"]
+
+def scan_port(target, port):
+    try:
+        scanner_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        scanner_socket.settimeout(1)
+
+        result = scanner_socket.connect_ex((target, port))
+
+        if result == 0:
+            print(f"Port {port} is open")
+
+        scanner_socket.close()
+
+    except socket.error as error:
+        print(f"Error scanning port {port}: {error}")
+
+def main():
+    target = input("Enter target host: ")
+
+    if target not in ALLOWED_TARGETS:
+        print("Unauthorized target. Only localhost, 127.0.0.1, or scanme.nmap.org are allowed.")
+        return
+
+    try:
+        start_port = int(input("Enter starting port: "))
+        end_port = int(input("Enter ending port: "))
+
+        print(f"Scanning {target} from port {start_port} to {end_port}...")
+
+        for port in range(start_port, end_port + 1):
+            scan_port(target, port)
+
+        print("Scan complete.")
+
+    except ValueError:
+        print("Error: Please enter valid port numbers.")
+
+if __name__ == "__main__":
+    main()
